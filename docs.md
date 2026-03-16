@@ -207,6 +207,11 @@ The `format` argument supports the following expressions:
 output. Partial formats like `{{major}}` or `{{major}}.{{minor}}` are skipped
 to avoid overwriting stable release tags.
 
+**Numeric revision suffixes:** A purely numeric suffix like `-2` in `v3.23.3-2`
+is treated as a revision number, not a pre-release. It becomes part of the
+patch version, so all partial tags are generated normally (e.g., `3`, `3.23`,
+`3.23.3-2`).
+
 For example, `semver --auto` (or the equivalent four `semver --format` lines)
 with a stable tag `v1.2.3` produces three unique Docker tags: `1`, `1.2`, and
 `1.2.3`. With a pre-release tag `v1.2.3-rc4` it produces only `1.2.3-rc4`.
@@ -230,6 +235,9 @@ a stable release.
 | `semver -f {{patch}}`            | `v1.2.3-rc4` | _(skipped)_              |
 | `semver --auto`                  | `v1.2.3`     | `1`, `1.2`, `1.2.3`     |
 | `semver --auto`                  | `v1.2.3-rc4` | `1.2.3-rc4`             |
+| `semver --auto`                  | `v3.23.3-2`  | `3`, `3.23`, `3.23.3-2` |
+| `semver -f {{patch}}`            | `v3.23.3-2`  | `3-2`                   |
+| `semver -f {{major}}.{{minor}}.{{patch}}` | `v3.23.3-2` | `3.23.3-2`     |
 
 ---
 
@@ -353,6 +361,7 @@ steps:
 - Push to main: `edge`
 - Tag `v1.2.3`: `1`, `1.2`, `1.2.3`
 - Tag `v1.2.3-rc4`: `1.2.3-rc4` (partial tags skipped)
+- Tag `v3.23.3-2`: `3`, `3.23`, `3.23.3-2` (numeric revision, not a pre-release)
 
 ---
 

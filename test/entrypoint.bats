@@ -456,6 +456,74 @@ tags() {
   [ "$(tags)" = "1.2.3-beta.0" ]
 }
 
+@test "semver auto with numeric revision suffix produces all partial tags" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS="semver --auto"
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags | sed -n '1p')" = "3" ]
+  [ "$(tags | sed -n '2p')" = "3.23" ]
+  [ "$(tags | sed -n '3p')" = "3.23.3-2" ]
+}
+
+@test "semver format major with numeric revision suffix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS='semver -f {{major}}'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "3" ]
+}
+
+@test "semver format major.minor with numeric revision suffix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS='semver -f {{major}}.{{minor}}'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "3.23" ]
+}
+
+@test "semver format major.minor.patch with numeric revision suffix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS='semver -f {{major}}.{{minor}}.{{patch}}'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "3.23.3-2" ]
+}
+
+@test "semver format version with numeric revision suffix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS='semver -f {{version}}'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "3.23.3-2" ]
+}
+
+@test "semver format patch with numeric revision suffix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS='semver -f {{patch}}'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "3-2" ]
+}
+
 @test "semver auto combined with format fails" {
   export CI_PIPELINE_EVENT=tag
   export CI_COMMIT_TAG="v1.2.3"

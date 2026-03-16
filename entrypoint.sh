@@ -162,6 +162,13 @@ parse_semver() {
     VERSION_PRE_RELEASE="${VERSION_PRE_RELEASE%%+*}"
   fi
 
+  # Numeric-only suffix (e.g., -2) is a revision, not a pre-release;
+  # fold it into the patch version
+  if [[ -n "$VERSION_PRE_RELEASE" && "$VERSION_PRE_RELEASE" =~ ^[0-9]+$ ]]; then
+    VERSION_PATCH="${VERSION_PATCH}-${VERSION_PRE_RELEASE}"
+    VERSION_PRE_RELEASE=""
+  fi
+
   export VERSION VERSION_MAJOR VERSION_MINOR VERSION_PATCH VERSION_PRE_RELEASE
 }
 
