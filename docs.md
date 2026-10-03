@@ -180,6 +180,8 @@ tags: |
   semver
   # generate all standard version tags at once
   semver --auto
+  # the same tags with a "v" prefix (v1, v1.2, v1.2.3)
+  semver --auto --prefix v
   # generate major version tag
   semver -f {{major}}
   # generate major minor version tag
@@ -192,6 +194,7 @@ tags: |
 | ---------------- | ------------- | ------------------------------------------------------------- |
 | `-a`, `--auto`   | `false`       | Generate `major`, `major.minor`, `major.minor.patch`, and `version` tags. Cannot be combined with `--format`. |
 | `-f`, `--format` | `{{version}}` | Specifies the format for the tag.                             |
+| `-p`, `--prefix` | _empty_       | Adds a prefix to each generated tag. Works with `--auto` and `--format`. |
 | `-v`, `--value`  | _commit tag_  | Specifies the value for the tag.                              |
 
 The `format` argument supports the following expressions:
@@ -236,6 +239,8 @@ a stable release.
 | `semver --auto`                  | `v1.2.3`     | `1`, `1.2`, `1.2.3`     |
 | `semver --auto`                  | `v1.2.3-rc4` | `1.2.3-rc4`             |
 | `semver --auto`                  | `v3.23.3-2`  | `3`, `3.23`, `3.23.3-2` |
+| `semver --auto -p v`             | `v1.2.3`     | `v1`, `v1.2`, `v1.2.3`  |
+| `semver --auto -p v`             | `v1.2.3-rc4` | `v1.2.3-rc4`            |
 | `semver -f {{patch}}`            | `v3.23.3-2`  | `3-2`                   |
 | `semver -f {{major}}.{{minor}}.{{patch}}` | `v3.23.3-2` | `3.23.3-2`     |
 

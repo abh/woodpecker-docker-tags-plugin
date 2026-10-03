@@ -534,6 +534,63 @@ tags() {
   [ "$status" -ne 0 ]
 }
 
+@test "semver auto with prefix prefixes all tags" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.24.2"
+  export PLUGIN_TAGS="semver --auto --prefix v"
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags | sed -n '1p')" = "v3" ]
+  [ "$(tags | sed -n '2p')" = "v3.24" ]
+  [ "$(tags | sed -n '3p')" = "v3.24.2" ]
+}
+
+@test "semver auto with and without prefix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v3.23.3-2"
+  export PLUGIN_TAGS=$'semver --auto\nsemver -a -p v'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags | tr '\n' ' ')" = "3 3.23 3.23.3-2 v3 v3.23 v3.23.3-2 " ]
+}
+
+@test "semver auto with prefix and pre-release produces only prefixed version tag" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v1.2.3-rc4"
+  export PLUGIN_TAGS="semver --auto --prefix v"
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "v1.2.3-rc4" ]
+}
+
+@test "semver format with prefix" {
+  export CI_PIPELINE_EVENT=tag
+  export CI_COMMIT_TAG="v1.2.3"
+  export PLUGIN_TAGS='semver -p release- -f {{major}}.{{minor}}'
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "release-1.2" ]
+}
+
+@test "semver prefix on non-tag event produces nothing" {
+  export CI_PIPELINE_EVENT=push
+  export CI_COMMIT_BRANCH=main
+  export PLUGIN_TAGS="semver --auto --prefix v"
+
+  run ./entrypoint.sh
+
+  [ "$status" -eq 0 ]
+  [ "$(tags)" = "" ]
+}
+
 # =============================================================================
 # raw command tests
 # =============================================================================

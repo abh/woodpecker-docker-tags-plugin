@@ -175,6 +175,7 @@ parse_semver() {
 write_semver_tag() {
   local format="$1"
   local value="$2"
+  local prefix="$3"
 
   # Skip partial formats for pre-release versions to avoid overwriting stable tags
   if [[ -n "$VERSION_PRE_RELEASE" && "$format" != *"{{version}}"* && "$format" != *"{{raw}}"* ]]; then
@@ -187,7 +188,7 @@ write_semver_tag() {
   output="${output//\{\{major\}\}/${VERSION_MAJOR}}"
   output="${output//\{\{minor\}\}/${VERSION_MINOR}}"
   output="${output//\{\{patch\}\}/${VERSION_PATCH}}"
-  sanitize_and_write_tag "$output"
+  sanitize_and_write_tag "$prefix$output"
 }
 
 handle_semver() {
@@ -195,6 +196,7 @@ handle_semver() {
 
   local format="{{version}}"
   local value="$CI_COMMIT_TAG"
+  local prefix=""
   local auto=false
 
   while [[ $# -gt 0 ]]; do
@@ -204,6 +206,10 @@ handle_semver() {
       ;;
     -f | --format)
       format="$2"
+      shift
+      ;;
+    -p | --prefix)
+      prefix="$2"
       shift
       ;;
     -v | --value)
@@ -226,12 +232,12 @@ handle_semver() {
   parse_semver "$value"
 
   if [[ "$auto" == true ]]; then
-    write_semver_tag "{{major}}" "$value"
-    write_semver_tag "{{major}}.{{minor}}" "$value"
-    write_semver_tag "{{major}}.{{minor}}.{{patch}}" "$value"
-    write_semver_tag "{{version}}" "$value"
+    write_semver_tag "{{major}}" "$value" "$prefix"
+    write_semver_tag "{{major}}.{{minor}}" "$value" "$prefix"
+    write_semver_tag "{{major}}.{{minor}}.{{patch}}" "$value" "$prefix"
+    write_semver_tag "{{version}}" "$value" "$prefix"
   else
-    write_semver_tag "$format" "$value"
+    write_semver_tag "$format" "$value" "$prefix"
   fi
 }
 
